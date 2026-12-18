@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b6b58" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="شات الشلة" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>شات الشلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --green:#0b6b58; --green-d:#085446; --green-l:#e6f3ef;
+  --bg:#eef2f1; --card:#fff; --ink:#10221d; --muted:#6c7d78; --line:#e3e9e7;
+  --me:#0b6b58; --them:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.hidden{display:none!important}
+
+/* ---------- عام ---------- */
+.center{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:26px;text-align:center}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #cfe0da;border-top-color:var(--green);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.brand{width:84px;height:84px;border-radius:26px;background:linear-gradient(145deg,var(--green),#14a184);display:grid;place-items:center;font-size:40px;box-shadow:0 10px 24px rgba(11,107,88,.25)}
+h1{font-size:22px;margin:0}
+.muted{color:var(--muted)}
+.tiny{font-size:12.5px;line-height:1.8}
+.gbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8e0dd;border-radius:14px;padding:12px 20px;font-size:15.5px;font-weight:600;color:#1b1b1b;box-shadow:0 2px 6px rgba(0,0,0,.05);cursor:pointer;margin-top:6px}
+.gbtn:active{transform:scale(.98)}
+.gbtn svg{width:20px;height:20px;flex:none}
+.code{background:#10221d;color:#d6ece5;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.9;text-align:right;direction:ltr;overflow:auto;max-width:100%}
+
+/* ---------- الهيدر ---------- */
+#scr-chat{height:100dvh;background:var(--bg)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(160deg,var(--green),#0e846c);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:2}
+.top .avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;flex:none}
+.top .who{flex:1;min-width:0}
+.top .title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn svg{width:20px;height:20px;fill:currentColor}
+.banner{background:#fff3cd;color:#7a5b00;font-size:12.5px;padding:8px 14px;line-height:1.7}
+
+/* ---------- الرسايل ---------- */
+.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 6px;display:flex;flex-direction:column;gap:6px}
+.loadmore{align-self:center;border:1px solid var(--line);background:#fff;color:var(--green);border-radius:20px;padding:6px 14px;font-size:12.5px;margin-bottom:6px;cursor:pointer}
+.day{align-self:center;background:#dfe8e5;color:#4b5d58;font-size:11.5px;padding:3px 12px;border-radius:20px;margin:8px 0}
+.row{display:flex}
+.row.them{justify-content:flex-start}
+.row.me{justify-content:flex-end}
+.bubble{max-width:80%;background:var(--them);border-radius:16px;padding:7px 11px 6px;box-shadow:0 1px 2px rgba(16,34,29,.08);position:relative;word-break:break-word}
+.row.me .bubble{background:var(--me);color:#fff;border-bottom-right-radius:6px}
+.row.them .bubble{border-bottom-left-radius:6px}
+.name{font-size:11.5px;font-weight:700;color:var(--green);margin-bottom:2px}
+.txt{font-size:15px;line-height:1.65;white-space:pre-wrap}
+.cap{font-size:13px;opacity:.9;margin-top:4px}
+.bubble img{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:-1px 0 2px;cursor:zoom-in;background:#0001}
+.bubble audio{width:232px;max-width:100%;height:36px;display:block;margin:2px 0}
+.meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:10.5px;opacity:.62;margin-top:2px}
+.meta .t{direction:ltr;font-variant-numeric:tabular-nums}
+.del{background:none;border:0;color:inherit;font-family:inherit;font-size:10.5px;opacity:.85;padding:0;cursor:pointer;text-decoration:underline}
+.voice{display:flex;align-items:center;gap:10px;min-width:186px;padding:3px 0}
+.play{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.24);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.row.them .play{background:var(--green-l);color:var(--green)}
+.play svg{width:18px;height:18px;fill:currentColor}
+.vtrack{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.38);position:relative;cursor:pointer;direction:ltr;min-width:80px}
+.row.them .vtrack{background:#dbe7e3}
+.vtrack i{position:absolute;top:0;left:0;height:100%;width:0;border-radius:3px;background:#fff}
+.row.them .vtrack i{background:var(--green)}
+.vtime{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums;min-width:32px;text-align:left;direction:ltr}
+.empty{align-self:center;margin:auto 0;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.9}
+
+/* ---------- الكتابة ---------- */
+.composer{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.composer input[type=text]{flex:1;min-width:0;border:1px solid #dfe6e4;background:#f6f9f8;border-radius:22px;padding:11px 14px;font-size:16px;font-family:inherit;color:var(--ink);outline:none}
+.composer input[type=text]:focus{border-color:#9ecfc2;background:#fff}
+.cbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--green-l);color:var(--green);display:grid;place-items:center;cursor:pointer;flex:none}
+.cbtn svg{width:22px;height:22px;fill:currentColor}
+.cbtn.send{background:var(--green);color:#fff}
+.cbtn.send svg{transform:scaleX(-1)}
+.rec{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:#e5484d;animation:pulse 1.1s infinite;flex:none}
+@keyframes pulse{50%{opacity:.25}}
+#recTime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+.grow{flex:1}
+.btn-txt{border:0;border-radius:12px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-txt.gray{background:#eef1f0;color:#3d4a46}
+.btn-txt.red{background:#e5484d;color:#fff}
+
+/* ---------- متفرقات ---------- */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:50;padding:10px}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);background:#22322e;color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;z-index:60;max-width:86vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     ①  الإعدادات: املا القيم دي من Firebase (شرحها في ملف الدليل)
+     مين يقدر يدخل الشات مش من هنا — بيتحدد في قواعد Firebase (خطوة ٤ في الدليل)
+     ===================================================================== -->
+<script>
+window.APP_CONFIG = {
+  firebaseConfig: {
+    apiKey: "AIzaSyBHPFWgSm2_VZSr2__Rr8D1qxoL-0V-gAI",
+    authDomain: "chat-friends-a219a.firebaseapp.com",
+    projectId: "chat-friends-a219a",
+    storageBucket: "chat-friends-a219a.firebasestorage.app",
+    messagingSenderId: "692758859371",
+    appId: "1:692758859371:web:c5d6e44ad1d5bc2b2e6b2e"
+  },
+  // اسم الشات اللي بيظهر فوق
+  CHAT_TITLE: "شات الشلة"
+};
+</script>
+
+<!-- شاشة التحميل -->
+<div class="screen" id="scr-loading">
+  <div class="center">
+    <div class="spin"></div>
+    <div class="muted tiny">بنجهز الشات...</div>
+  </div>
+</div>
+
+<!-- شاشة الإعداد الناقص -->
+<div class="screen hidden" id="scr-setup">
+  <div class="center">
+    <div class="brand"><svg viewBox="0 0 24 24" width="40" height="40" fill="#fff"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 4c0-.5-.05-1-.13-1.47l2.1-1.6-2-3.46-2.5 1a8.9 8.9 0 00-2.54-1.47L16 2h-4l-.33 2.99A8.9 8.9 0 009.13 6.5l-2.5-1-2 3.46 2.1 1.6a9.9 9.9 0 000 2.94l-2.1 1.6 2 3.46 2.5-1a8.9 8.9 0 002.54 1.47L12 22h4l.33-2.99a8.9 8.9 0 002.54-1.47l2.5 1 2-3.46-2.1-1.6c.08-.47.13-.97.13-1.48z"/></svg></div>
+    <h1>لسه محتاج تحط بيانات Firebase</h1>
+    <p class="tiny muted" style="max-width:340px">
+      افتح الملف بأي محرر نصوص، وفي أول الملف هتلاقي بلوك اسمه
+      <span style="direction:ltr;display:inline-block">APP_CONFIG</span>.
+      املا فيه القيم اللي جبتها من Firebase، وبعدين ارفع الملف تاني.
+      الخطوات كلها موجودة في ملف الدليل.
+    </p>
+  </div>
+</div>
+
+<!-- شاشة الدخول -->
+<div class="screen hidden" id="scr-signin">
+  <div class="center">
+    <div class="brand"><svg viewBox="0 0 24 24" width="40" height="40" fill="#fff"><path d="M12 3C6.9 3 2.8 6.6 2.8 11c0 2.5 1.3 4.7 3.4 6.2V21l3.2-1.7c.8.2 1.7.3 2.6.3 5.1 0 9.2-3.6 9.2-8S17.1 3 12 3z"/></svg></div>
+    <h1 id="signinTitle">شات الشلة</h1>
+    <p class="tiny muted" style="max-width:300px">ادخل بحساب جوجل وابدأ الكلام مع صحابك.</p>
+    <button class="gbtn" id="btnGoogle">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      الدخول بحساب جوجل
+    </button>
+    <p class="tiny" id="signinErr" style="color:#c0392b;max-width:320px"></p>
+  </div>
+</div>
+
+<!-- شاشة الإيميل مش مسموح -->
+<div class="screen hidden" id="scr-denied">
+  <div class="center">
+    <div class="brand" style="background:linear-gradient(145deg,#a93226,#d9534f)">
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="#fff"><path d="M17 9V7a5 5 0 10-10 0v2H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2zM9 7a3 3 0 116 0v2H9V7zm3 6a1.5 1.5 0 011 2.6V18h-2v-2.4A1.5 1.5 0 0112 13z"/></svg>
+    </div>
+    <h1>الإيميل ده مش مسموح</h1>
+    <p class="tiny muted" style="max-width:330px">
+      الشات مقفول على إيميلات معينة. الإيميل اللي دخلت بيه:<br />
+      <span id="deniedEmail" style="direction:ltr;display:inline-block;font-weight:700;color:#10221d"></span><br />
+      لو المفروض تكون معانا، ابعت الإيميل ده لصاحب الشات عشان يضيفه.
+    </p>
+    <button class="gbtn" id="btnDeniedOut">الدخول بحساب تاني</button>
+  </div>
+</div>
+
+<!-- الشات -->
+<div class="screen hidden" id="scr-chat">
+  <header class="top">
+    <div class="avatar"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M16 11a3.2 3.2 0 100-6.4A3.2 3.2 0 0016 11zm-8 0a3.2 3.2 0 100-6.4A3.2 3.2 0 008 11zm0 2c-2.7 0-8 1.35-8 4v3h9v-3c0-1.1.5-2.1 1.35-2.95A14.6 14.6 0 008 13zm8 0c-.5 0-1.06.03-1.65.1A4.4 4.4 0 0116 16v3h8v-3c0-2.65-5.3-4-8-4z"/></svg></div>
+    <div class="who">
+      <div class="title" id="chatTitle">شات الشلة</div>
+      <div class="sub" id="chatSub"></div>
+    </div>
+    <button class="icon-btn" id="btnOut" title="خروج" aria-label="خروج">
+      <svg viewBox="0 0 24 24"><path d="M10 3H6a2 2 0 00-2 2v14a2 2 0 002 2h4v-2H6V5h4V3zm5.6 3.4L14.2 7.8 17.4 11H9v2h8.4l-3.2 3.2 1.4 1.4L21.2 12l-5.6-5.6z"/></svg>
+    </button>
+  </header>
+
+  <div class="banner hidden" id="banner"></div>
+
+  <main class="msgs" id="msgs">
+    <button class="loadmore hidden" id="btnOlder">عرض رسايل أقدم</button>
+    <div class="empty hidden" id="empty">لسه مفيش رسايل هنا.<br />ابدأ الكلام 👋</div>
+  </main>
+
+  <div class="composer" id="composer">
+    <button class="cbtn" id="btnPhoto" aria-label="صورة">
+      <svg viewBox="0 0 24 24"><path d="M9 3l-1.5 2H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.5L15 3H9zm3 5a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
+    </button>
+    <input id="txt" type="text" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send" />
+    <button class="cbtn send hidden" id="btnSend" aria-label="إرسال">
+      <svg viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5l4.5 8.5L3 20.5z"/></svg>
+    </button>
+    <button class="cbtn" id="btnMic" aria-label="تسجيل صوت">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M18.5 12a6.5 6.5 0 01-13 0H4a8 8 0 007 7.94V22h2v-2.06A8 8 0 0020 12h-1.5z"/></svg>
+    </button>
+    <input type="file" id="file" accept="image/*" hidden />
+  </div>
+
+  <div class="rec hidden" id="rec">
+    <span class="dot"></span>
+    <span id="recTime">0:00</span>
+    <span class="grow"></span>
+    <button class="btn-txt gray" id="btnRecCancel">إلغاء</button>
+    <button class="btn-txt red" id="btnRecSend">إرسال</button>
+  </div>
+</div>
+
+<div class="lightbox hidden" id="lightbox"><img id="lbImg" alt="" /></div>
+<div class="toast hidden" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  initializeFirestore, getFirestore, persistentLocalCache, persistentSingleTabManager,
+  collection, addDoc, query, orderBy, limitToLast, onSnapshot, serverTimestamp,
+  doc, deleteDoc, getDocs, endBefore, Bytes
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* ============================ إعدادات الكود ============================ */
+const CFG = window.APP_CONFIG || {};
+const FIREBASE_CONFIG = CFG.firebaseConfig || {};
+const CHAT_TITLE = CFG.CHAT_TITLE || 'شات الشلة';
+
+const PAGE_SIZE = 100;              // عدد الرسايل اللي بتتحمل كل مرة
+const MAX_PHOTO_BYTES = 300000;     // أقصى حجم للصورة بعد الضغط (~300 كيلو)
+const MAX_AUDIO_BYTES = 400000;     // أقصى حجم للتسجيل الصوتي
+const MAX_REC_SECONDS = 60;         // أقصى طول للتسجيل
+
+/* ============================ أدوات صغيرة ============================ */
+const $ = id => document.getElementById(id);
+const screens = { loading: $('scr-loading'), setup: $('scr-setup'), signin: $('scr-signin'), denied: $('scr-denied'), chat: $('scr-chat') };
+function showScreen(name) { for (const k in screens) screens[k].classList.toggle('hidden', k !== name); }
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function errAr(e) {
+  const code = String((e && e.code) || '');
+  if (code.includes('permission-denied')) return 'مش مسموح — الإيميل ده مش في قائمة المسموح لهم في قواعد Firebase';
+  if (code.includes('unauthorized-domain')) return 'اللينك مش مضاف في Authorized domains';
+  if (code.includes('operation-not-allowed')) return 'تسجيل الدخول بجوجل مش مفعّل في Firebase';
+  if (code.includes('api-key') || code.includes('invalid-api')) return 'بيانات الـ config غلط';
+  if (code.includes('unavailable') || code.includes('network')) return 'النت واقع — جرّب تاني';
+  if (code.includes('invalid-credential') || code.includes('internal-error')) return 'حصلت مشكلة في الدخول — جرّب تاني';
+  return (e && (e.code || e.message)) || 'حصل خطأ';
+}
+
+const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+function msgDate(m) {
+  if (m.createdAt && typeof m.createdAt.toDate === 'function') return m.createdAt.toDate();
+  return new Date(m.clientTs || Date.now());
+}
+function dayLabel(d) {
+  const today = new Date();
+  const yest = new Date(); yest.setDate(today.getDate() - 1);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, today)) return 'اليوم';
+  if (same(d, yest)) return 'أمس';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+}
+
+/* ============================ الصور ============================ */
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error('الصورة مش مقروءة'));
+    img.src = src;
+  });
+}
+function canvasBlob(canvas, type, quality) {
+  return new Promise(res => canvas.toBlob(b => res(b), type, quality));
+}
+/** بيصغّر الصورة قبل ما تتبعت عشان تفضل مجانية وسريعة */
+async function compressImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    let scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    let q = 0.62, out = null;
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      out = await canvasBlob(c, 'image/jpeg', q);
+      if (out && out.size <= MAX_PHOTO_BYTES) break;
+      if (q > 0.45) q -= 0.12; else scale *= 0.75;
+    }
+    if (!out) throw new Error('مش قادر أجهز الصورة');
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* ============================ الحالة ============================ */
+let app = null, auth = null, db = null, col = null, provider = null;
+let me = null;
+let unsubLive = null;
+const state = { live: [], older: [], oldest: null, hasMore: true, rendered: new Set(), lastDay: null, urls: new Map() };
+
+function blobUrl(id, m) {
+  const key = id + ':' + m.type;
+  if (state.urls.has(key)) return state.urls.get(key);
+  let u8 = m.data && typeof m.data.toUint8Array === 'function' ? m.data.toUint8Array() : m.data;
+  if (!(u8 instanceof Uint8Array)) return '';
+  const url = URL.createObjectURL(new Blob([u8], { type: m.mime || (m.type === 'photo' ? 'image/jpeg' : 'audio/webm') }));
+  state.urls.set(key, url);
+  return url;
+}
+
+/* ============================ الرسم ============================ */
+function nearBottom() {
+  const el = $('msgs');
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+}
+function scrollBottom() {
+  const el = $('msgs');
+  el.scrollTop = el.scrollHeight;
+}
+
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+let currentAudio = null;
+
+function fmtDur(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+/** مشغل صوت بسيط: زر تشغيل + شريط تقدم + المدة */
+function voiceBubble(m, src) {
+  const wrap = document.createElement('div');
+  wrap.className = 'voice';
+
+  const btn = document.createElement('button');
+  btn.className = 'play';
+  btn.type = 'button';
+  btn.innerHTML = ICON_PLAY;
+
+  const track = document.createElement('div');
+  track.className = 'vtrack';
+  const fill = document.createElement('i');
+  track.appendChild(fill);
+
+  const time = document.createElement('span');
+  time.className = 'vtime';
+  time.textContent = m.dur ? fmtDur(m.dur) : '0:00';
+
+  const audio = new Audio();
+  audio.preload = 'metadata';
+  audio.src = src;
+
+  const total = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (m.dur || 0));
+  const idle = () => { time.textContent = fmtDur(total()); };
+
+  audio.addEventListener('loadedmetadata', idle);
+  audio.addEventListener('timeupdate', () => {
+    const d = total();
+    fill.style.width = d ? Math.min(100, (audio.currentTime / d) * 100) + '%' : '0%';
+    time.textContent = fmtDur(audio.currentTime);
+  });
+  audio.addEventListener('ended', () => {
+    btn.innerHTML = ICON_PLAY;
+    fill.style.width = '0%';
+    idle();
+  });
+
+  btn.addEventListener('click', () => {
+    if (audio.paused) {
+      if (currentAudio && currentAudio !== audio) currentAudio.pause();
+      currentAudio = audio;
+      audio.play().then(() => { btn.innerHTML = ICON_PAUSE; }).catch(() => toast('مش قادر أشغل الصوت'));
+    } else {
+      audio.pause();
+      btn.innerHTML = ICON_PLAY;
+    }
+  });
+
+  track.addEventListener('click', ev => {
+    const d = total();
+    if (!d) return;
+    const r = track.getBoundingClientRect();
+    audio.currentTime = Math.max(0, Math.min(d, ((ev.clientX - r.left) / r.width) * d));
+  });
+
+  wrap.appendChild(btn);
+  wrap.appendChild(track);
+  wrap.appendChild(time);
+  return wrap;
+}
+
+function bubble(m, d) {
+  const row = document.createElement('div');
+  row.className = 'row ' + (me && m.uid === me.uid ? 'me' : 'them');
+  row.dataset.id = m.id;
+  const b = document.createElement('div');
+  b.className = 'bubble';
+
+  if (!me || m.uid !== me.uid) {
+    const n = document.createElement('div');
+    n.className = 'name';
+    n.textContent = m.name || 'صاحب';
+    b.appendChild(n);
+  }
+
+  if (m.type === 'photo') {
+    const img = document.createElement('img');
+    img.src = blobUrl(m.id, m);
+    img.alt = 'صورة';
+    img.loading = 'lazy';
+    img.addEventListener('click', () => {
+      $('lbImg').src = img.src;
+      $('lightbox').classList.remove('hidden');
+    });
+    b.appendChild(img);
+  } else if (m.type === 'voice') {
+    b.appendChild(voiceBubble(m, blobUrl(m.id, m)));
+  } else {
+    const p = document.createElement('div');
+    p.className = 'txt';
+    p.textContent = m.text || '';
+    b.appendChild(p);
+  }
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  if (me && m.uid === me.uid) {
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.type = 'button';
+    del.textContent = 'مسح';
+    del.addEventListener('click', () => removeMsg(m.id));
+    meta.appendChild(del);
+  }
+  const t = document.createElement('span');
+  t.className = 't';
+  t.textContent = timeFmt.format(d);
+  meta.appendChild(t);
+  b.appendChild(meta);
+
+  row.appendChild(b);
+  return row;
+}
+
+function renderAll(reset, stick) {
+  const list = $('msgs');
+  if (reset) {
+    list.querySelectorAll('.row, .day').forEach(n => n.remove());
+    state.rendered.clear();
+    state.lastDay = null;
+  }
+  const all = state.older.concat(state.live);
+  for (const m of all) {
+    if (state.rendered.has(m.id)) continue;
+    const d = msgDate(m);
+    const key = d.toDateString();
+    if (key !== state.lastDay) {
+      const div = document.createElement('div');
+      div.className = 'day';
+      div.textContent = dayLabel(d);
+      list.appendChild(div);
+      state.lastDay = key;
+    }
+    list.appendChild(bubble(m, d));
+    state.rendered.add(m.id);
+  }
+  // شيل الرسايل اللي اتمسحت
+  const ids = new Set(all.map(m => m.id));
+  list.querySelectorAll('.row').forEach(n => {
+    if (!ids.has(n.dataset.id)) {
+      n.remove();
+      const u = state.urls.get(n.dataset.id + ':photo') || state.urls.get(n.dataset.id + ':voice');
+      if (u) { URL.revokeObjectURL(u); state.urls.delete(n.dataset.id + ':photo'); state.urls.delete(n.dataset.id + ':voice'); }
+    }
+  });
+  $('empty').classList.toggle('hidden', all.length > 0);
+  $('btnOlder').classList.toggle('hidden', !state.hasMore || all.length === 0);
+  if (stick) requestAnimationFrame(scrollBottom);
+}
+
+/* ============================ الإرسال ============================ */
+async function sendText() {
+  const input = $('txt');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  syncComposer();
+  try {
+    await addDoc(col, {
+      uid: me.uid,
+      name: me.name,
+      type: 'text',
+      text,
+      createdAt: serverTimestamp(),
+      clientTs: Date.now()
+    });
+  } catch (e) {
+    toast('الرسالة مبعتتش: ' + errAr(e));
+  }
+}
+
+async function sendMedia(type, blob, dur) {
+  try {
+    toast(type === 'photo' ? 'بنبعت الصورة...' : 'بنبعت الرسالة الصوتية...');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    await addDoc(col, {
+      uid: me.uid,
+      name: me.name,
+      type,
+      mime: blob.type || (type === 'photo' ? 'image/jpeg' : 'audio/webm'),
+      dur: dur || 0,
+      data: Bytes.fromUint8Array(bytes),
+      createdAt: serverTimestamp(),
+      clientTs: Date.now()
+    });
+    toast('اتبعتت ✓');
+  } catch (e) {
+    toast('مبعتتش: ' + errAr(e));
+  }
+}
+
+async function removeMsg(id) {
+  if (!confirm('تمسح الرسالة دي؟')) return;
+  try {
+    await deleteDoc(doc(db, 'messages', id));
+  } catch (e) {
+    toast('مقدرتش أمسحها: ' + errAr(e));
+  }
+}
+
+/* ============================ التسجيل الصوتي ============================ */
+let recorder = null, chunks = [], stream = null, recTimer = null, recStart = 0, discardRec = false;
+
+function pickMime() {
+  const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  for (const m of list) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* ignore */ }
+  }
+  return '';
+}
+
+async function startRec() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    toast('المتصفح ده مش بيدعم تسجيل الصوت');
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    toast('محتاج توافق على إذن المايك عشان تسجل');
+    return;
+  }
+  chunks = [];
+  discardRec = false;
+  const mime = pickMime();
+  try {
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+  } catch (e) {
+    try { recorder = new MediaRecorder(stream); }
+    catch (e2) { toast('التسجيل مش شغال على المتصفح ده'); stream.getTracks().forEach(t => t.stop()); stream = null; return; }
+  }
+  recorder.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+  recorder.onstop = onRecStop;
+  recorder.start();
+  recStart = Date.now();
+  $('recTime').textContent = '0:00';
+  $('composer').classList.add('hidden');
+  $('rec').classList.remove('hidden');
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - recStart) / 1000);
+    $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    if (s >= MAX_REC_SECONDS) stopRec(false);
+  }, 250);
+}
+
+function stopRec(cancel) {
+  discardRec = !!cancel;
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+}
+
+async function onRecStop() {
+  clearInterval(recTimer);
+  recTimer = null;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('rec').classList.add('hidden');
+  $('composer').classList.remove('hidden');
+  $('recTime').textContent = '0:00';
+  const wasDiscard = discardRec;
+  discardRec = false;
+  const blob = new Blob(chunks, { type: (recorder && recorder.mimeType) || 'audio/webm' });
+  recorder = null;
+  if (wasDiscard) return;
+  if (!blob.size) { toast('مفيش صوت اتسجل'); return; }
+  if (blob.size > MAX_AUDIO_BYTES) { toast('التسجيل طويل أوي — جرّب تسجل حاجة أقصر'); return; }
+  await sendMedia('voice', blob, Math.round((Date.now() - recStart) / 1000));
+}
+
+/* ============================ الواجهة ============================ */
+function syncComposer() {
+  const has = $('txt').value.trim().length > 0;
+  $('btnSend').classList.toggle('hidden', !has);
+  $('btnMic').classList.toggle('hidden', has);
+}
+
+function wireUi() {
+  $('txt').addEventListener('input', syncComposer);
+  $('txt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText(); } });
+  $('btnSend').addEventListener('click', sendText);
+  $('btnMic').addEventListener('click', startRec);
+  $('btnRecCancel').addEventListener('click', () => stopRec(true));
+  $('btnRecSend').addEventListener('click', () => stopRec(false));
+  $('btnPhoto').addEventListener('click', () => $('file').click());
+  $('lightbox').addEventListener('click', () => $('lightbox').classList.add('hidden'));
+  $('btnOut').addEventListener('click', () => { if (confirm('تخرج من الشات؟')) signOut(auth); });
+  $('btnDeniedOut').addEventListener('click', () => signOut(auth));
+
+  $('file').addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    if (!f.type.startsWith('image/')) { toast('اختار صورة من فضلك'); return; }
+    toast('بنجهز الصورة...');
+    try {
+      const blob = await compressImage(f);
+      await sendMedia('photo', blob);
+    } catch (e) {
+      toast('الصورة مبعتتش: ' + errAr(e));
+    }
+  });
+
+  $('btnOlder').addEventListener('click', async () => {
+    if (!state.oldest) return;
+    const btn = $('btnOlder');
+    btn.disabled = true;
+    try {
+      const snap = await getDocs(query(col, orderBy('createdAt'), endBefore(state.oldest), limitToLast(PAGE_SIZE)));
+      const older = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      if (older.length) {
+        state.older = older.concat(state.older);
+        state.oldest = snap.docs[0];
+      }
+      state.hasMore = older.length >= PAGE_SIZE;
+      renderAll(true, false);
+    } catch (e) {
+      toast('مش قادر أجيب الأقدم: ' + errAr(e));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ============================ الشات ============================ */
+function startChat(user) {
+  stopChat();
+  me = { uid: user.uid, name: user.displayName || (user.email || '').split('@')[0] || 'صاحب', email: user.email || '' };
+  $('chatTitle').textContent = CHAT_TITLE;
+  $('chatSub').textContent = me.name;
+  $('signinErr').textContent = '';
+  showScreen('chat');
+  state.live = [];
+  state.older = [];
+  state.oldest = null;
+  state.hasMore = true;
+  renderAll(true, true);
+
+  const q = query(col, orderBy('createdAt'), limitToLast(PAGE_SIZE));
+  unsubLive = onSnapshot(q, { serverTimestamps: 'estimate' }, snap => {
+    const stick = nearBottom();
+    state.live = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    if (snap.docs.length) {
+      state.oldest = snap.docs[0];
+      state.hasMore = snap.docs.length >= PAGE_SIZE;
+    }
+    renderAll(false, stick);
+  }, err => {
+    if (err.code === 'permission-denied') { showDenied(); return; }
+    const banner = $('banner');
+    banner.textContent = 'في مشكلة في الاتصال: ' + errAr(err);
+    banner.classList.remove('hidden');
+  });
+}
+
+function stopChat() {
+  if (unsubLive) { unsubLive(); unsubLive = null; }
+  state.urls.forEach(u => URL.revokeObjectURL(u));
+  state.urls.clear();
+  state.rendered.clear();
+  state.live = [];
+  state.older = [];
+  state.lastDay = null;
+  $('msgs').querySelectorAll('.row, .day').forEach(n => n.remove());
+  $('banner').classList.add('hidden');
+}
+
+/** الإيميل مش في قائمة المسموح لهم (القواعد رفضت) */
+function showDenied() {
+  stopChat();
+  $('deniedEmail').textContent = (me && me.email) || '';
+  showScreen('denied');
+}
+
+/* ============================ التشغيل ============================ */
+async function boot() {
+  const cfg = FIREBASE_CONFIG;
+  const ready = cfg.apiKey && cfg.projectId && !/PASTE/i.test(cfg.apiKey) && !/PASTE/i.test(cfg.projectId);
+  if (!ready) { showScreen('setup'); return; }
+
+  app = initializeApp(cfg);
+  try {
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentSingleTabManager({}) }) });
+  } catch (e) {
+    db = getFirestore(app);
+  }
+  auth = getAuth(app);
+  col = collection(db, 'messages');
+  provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  wireUi();
+
+  $('btnGoogle').addEventListener('click', async () => {
+    $('signinErr').textContent = '';
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      const code = String(e.code || '');
+      if (code === 'auth/popup-closed-by-user') return;
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+        try { await signInWithRedirect(auth, provider); return; }
+        catch (e2) { $('signinErr').textContent = errAr(e2); return; }
+      }
+      $('signinErr').textContent = errAr(e);
+    }
+  });
+
+  getRedirectResult(auth).catch(e => { $('signinErr').textContent = errAr(e); });
+
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      stopChat();
+      me = null;
+      showScreen('signin');
+      return;
+    }
+    startChat(user);
+  });
+}
+
+boot().catch(e => {
+  showScreen('setup');
+  console.error(e);
+});
+</script>
+</body>
+</html>
